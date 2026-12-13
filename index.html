@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solana Long-Tail Radar — Understand any Solana token in plain language</title>
+<meta name="description" content="A consumer-friendly radar for Solana long-tail tokens. Trending coins, ecosystem movers, a pre-swap safety check and a read-only wallet peek — powered by CoinGecko data and Solana on-chain data. No wallet connection, no signing, ever.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2314f195' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%239945ff'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#14f195" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#9945ff"/><line x1="16" y1="16" x2="25" y2="7" stroke="#14f195" stroke-width="2"/></svg>
+    <div>
+      <strong>Solana Long-Tail Radar</strong>
+      <span data-i18n="tagline">Understand any Solana token in plain language</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="dataBadge" class="badge badge-live" title="Data source status">● LIVE</span>
+    <button id="langToggle" class="btn btn-ghost" type="button">Bahasa Indonesia</button>
+    <button id="refreshBtn" class="btn btn-ghost" type="button" data-i18n="refresh">Refresh</button>
+  </div>
+</header>
+
+<div id="fallbackBanner" class="banner" hidden>
+  <strong data-i18n="sampleTitle">Sample data mode.</strong>
+  <span data-i18n="sampleBody">The public CoinGecko API is rate-limiting us right now, so you are seeing clearly-labeled sample numbers. Everything else (layout, checks, explanations) works the same. Press Refresh in a minute for live data.</span>
+</div>
+
+<main>
+  <!-- HERO / NETWORK + SOL PRICE -->
+  <section class="hero card">
+    <div class="hero-copy">
+      <h1 data-i18n="heroTitle">Before you swap, take 10 seconds to look.</h1>
+      <p data-i18n="heroBody">Thousands of long-tail tokens live on Solana. This radar turns CoinGecko market data and Solana on-chain data into one clear answer: what is moving, and does this token look healthy enough to even consider?</p>
+      <p class="safety" data-i18n="heroSafety">Read-only by design: paste an address, never connect a wallet, never sign anything.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-label">SOL</span>
+        <span class="stat-value" id="solPriceUsd">—</span>
+        <span class="stat-sub" id="solPriceIdr">—</span>
+        <span class="stat-sub" id="solChange">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label" data-i18n="network">Solana network</span>
+        <span class="stat-value" id="netStatus">…</span>
+        <span class="stat-sub" id="netSlot">slot —</span>
+        <span class="stat-sub" id="netEpoch">epoch —</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label" data-i18n="ecoMcap">Solana ecosystem</span>
+        <span class="stat-value" id="ecoMcap">—</span>
+        <span class="stat-sub" id="ecoVolume">—</span>
+        <span class="stat-sub" data-i18n="ecoSub">tracked tokens below</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRENDING -->
+  <section class="card">
+    <div class="section-head">
+      <h2 data-i18n="trendingTitle">Trending right now</h2>
+      <span class="attrib" data-i18n="attrib">Data by CoinGecko</span>
+    </div>
+    <p class="section-sub" data-i18n="trendingSub">What the whole market is searching for. Attention is not quality — use the check below before acting on any of these.</p>
+    <div id="trendingGrid" class="trending-grid"><p class="loading" data-i18n="loading">Loading…</p></div>
+  </section>
+
+  <!-- ECOSYSTEM MOVERS -->
+  <section class="card">
+    <div class="section-head">
+      <h2 data-i18n="moversTitle">Solana ecosystem movers</h2>
+      <span class="attrib" data-i18n="attrib">Data by CoinGecko</span>
+    </div>
+    <p class="section-sub" data-i18n="moversSub">Long-tail tokens in the Solana ecosystem, translated into plain language. Tap ☆ to build your watchlist digest.</p>
+    <div class="controls">
+      <input id="searchInput" type="search" data-i18n-ph="searchPh" placeholder="Search name or symbol…">
+      <div class="seg" role="tablist" aria-label="Sort">
+        <button class="seg-btn active" data-sort="mcap" type="button" data-i18n="sortMcap">Biggest</button>
+        <button class="seg-btn" data-sort="gainers" type="button" data-i18n="sortGainers">Gainers</button>
+        <button class="seg-btn" data-sort="losers" type="button" data-i18n="sortLosers">Losers</button>
+        <button class="seg-btn" data-sort="volume" type="button" data-i18n="sortVolume">Most traded</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th></th><th data-i18n="colToken">Token</th><th data-i18n="colPrice">Price</th>
+          <th data-i18n="col24h">24h</th><th data-i18n="colMcap">Market cap</th>
+          <th data-i18n="colVolume">24h volume</th><th data-i18n="colVerdict">Plain-language read</th>
+        </tr></thead>
+        <tbody id="moversBody"><tr><td colspan="7" class="loading" data-i18n="loading">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="fineprint" data-i18n="verdictNote">The “read” is a simple heuristic from 24h move + trading activity. It is education, not financial advice.</p>
+  </section>
+
+  <!-- PRE-SWAP CHECK + WALLET PEEK -->
+  <section class="grid-2">
+    <div class="card">
+      <div class="section-head"><h2 data-i18n="checkTitle">Pre-swap token check</h2><span class="attrib">Solana RPC + CoinGecko</span></div>
+      <p class="section-sub" data-i18n="checkSub">Paste a Solana token mint address. We read its on-chain supply and holder concentration, and look it up on CoinGecko — before you buy anything.</p>
+      <form id="checkForm" class="addr-form">
+        <input id="mintInput" type="text" spellcheck="false" autocomplete="off"
+               placeholder="e.g. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v (USDC)">
+        <button class="btn btn-primary" type="submit" data-i18n="checkBtn">Check token</button>
+      </form>
+      <div class="examples">
+        <span data-i18n="tryLabel">Try:</span>
+        <button class="chip" type="button" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
+        <button class="chip" type="button" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+        <button class="chip" type="button" data-mint="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
+      </div>
+      <div id="checkResult" class="result" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head"><h2 data-i18n="walletTitle">Wallet peek (read-only)</h2><span class="attrib">Solana RPC + CoinGecko</span></div>
+      <p class="section-sub" data-i18n="walletSub">Paste any public Solana wallet address to see its SOL balance and token accounts, priced in USD and Rupiah. Nothing to connect, nothing to sign.</p>
+      <form id="walletForm" class="addr-form">
+        <input id="walletInput" type="text" spellcheck="false" autocomplete="off"
+               placeholder="Paste a Solana wallet address…">
+        <button class="btn btn-primary" type="submit" data-i18n="walletBtn">Peek wallet</button>
+      </form>
+      <div id="walletResult" class="result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- WATCHLIST DIGEST -->
+  <section class="card">
+    <div class="section-head"><h2 data-i18n="digestTitle">Your watchlist digest</h2><span class="attrib" data-i18n="attrib">Data by CoinGecko</span></div>
+    <p class="section-sub" data-i18n="digestSub">Star tokens above and get a plain-language summary of what moved — the weekly note, on demand. Saved only in this browser.</p>
+    <div id="digestResult" class="result"><p class="muted" data-i18n="digestEmpty">No starred tokens yet. Tap ☆ on any token above.</p></div>
+  </section>
+</main>
+
+<footer>
+  <p><span data-i18n="footerData">Market data by</span> <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> ·
+     <span data-i18n="footerChain">On-chain data via Solana public RPC</span> ·
+     <span data-i18n="footerNote">Read-only. No wallet connection, no transactions, not financial advice.</span></p>
+  <p class="muted" id="updatedAt"></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
