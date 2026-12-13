@@ -79,9 +79,13 @@ Vanilla HTML/CSS/JS on purpose: a judge can run it from the README in under a mi
 
 ## Screenshots
 
-<!-- TODO before submission: add 2–4 screenshots or GIFs here (listing requirement).
-     Suggested: 1) hero + trending, 2) movers table with verdicts,
-     3) pre-swap check result, 4) wallet peek + digest. Save under docs/ and embed. -->
+![Hero with live SOL price, Solana network health and CoinGecko trending](docs/screenshot-1-hero-trending.png)
+
+![Solana ecosystem movers with plain-language verdicts](docs/screenshot-2-movers.png)
+
+![Pre-swap token check for USDC: on-chain supply plus CoinGecko listing verdict](docs/screenshot-3-preswap-check.png)
+
+![Read-only wallet peek priced in USD and Rupiah](docs/screenshot-4-wallet-peek.png)
 
 ## Disclaimer
 
